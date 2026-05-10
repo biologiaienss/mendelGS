@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juegos: Grupos sanguíneos</title>
+<style>
+/* =========================================================
+   PALETA Y VARIABLES (consistente con la guía Word)
+   ========================================================= */
+:root {
+  --primary: #1F4E79;
+  --primary-light: #2E75B6;
+  --bg-page: #F4F7FB;
+  --bg-card: #FFFFFF;
+  --text: #1A1A1A;
+  --text-soft: #555;
+  --color-A: #FFC107;
+  --color-A-dark: #FF8F00;
+  --color-B: #4CAF50;
+  --color-B-dark: #1B5E20;
+  --color-O: #BDBDBD;
+  --color-O-dark: #616161;
+  --color-AB: #6A1B9A;
+  --color-grupo-A: #E65100;
+  --color-mama: #E91E63;
+  --color-papa: #1976D2;
+  --success: #2E7D32;
+  --error: #C62828;
+  --shadow-soft: 0 4px 14px rgba(31, 78, 121, 0.10);
+  --shadow-strong: 0 8px 24px rgba(31, 78, 121, 0.18);
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Verdana', 'Geneva', sans-serif;
+  background: var(--bg-page);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 20px;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* =========================================================
+   ENCABEZADO PRINCIPAL
+   ========================================================= */
+.main-header {
+  text-align: center;
+  padding: 30px 20px;
+  margin-bottom: 30px;
+}
+.main-header h1 {
+  font-size: 2.2rem;
+  color: var(--primary);
+  margin-bottom: 10px;
+}
+.main-header p {
+  color: var(--text-soft);
+  font-size: 1.1rem;
+}
+
+/* =========================================================
+   MENÚ DE JUEGOS (PANTALLA PRINCIPAL)
+   ========================================================= */
+.menu {
+  display: grid;
+  gap: 20px;
+}
+
+.game-card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border: 3px solid transparent;
+}
+.game-card:hover, .game-card:focus {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-strong);
+  border-color: var(--primary-light);
+  outline: none;
+}
+
+.game-icon {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+.game-icon.icon-1 { background: #FFF3E0; color: var(--color-A-dark); }
+.game-icon.icon-2 { background: #E8F5E9; color: var(--color-B-dark); }
+.game-icon.icon-3 { background: #F3E5F5; color: var(--color-AB); }
+
+.game-info h2 {
+  color: var(--primary);
+  font-size: 1.4rem;
+  margin-bottom: 6px;
+}
+.game-info p {
+  color: var(--text-soft);
+  font-size: 1rem;
+}
+.game-info .level {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 12px;
+  background: var(--bg-page);
+  border-radius: 20px;
+  font-size: 0.85rem;
+  color: var(--primary);
+  font-weight: bold;
+}
+
+/* =========================================================
+   PANTALLA DE JUEGO (común a los 3)
+   ========================================================= */
+.game-screen {
+  display: none;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 30px;
+  box-shadow: var(--shadow-soft);
+  animation: fadeIn 0.3s ease;
+}
+.game-screen.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid var(--bg-page);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-back {
+  background: var(--bg-page);
+  color: var(--primary);
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 1rem;
+  cursor: pointer;
+  font-weight: bold;
+  font-family: inherit;
+  transition: background 0.2s;
+}
+.btn-back:hover { background: #DEEBF7; }
+
+.score-box {
+  background: var(--primary);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 1.05rem;
+}
+
+.game-screen h2 {
+  color: var(--primary);
+  margin-bottom: 10px;
+  font-size: 1.6rem;
+}
+
+.instructions {
+  background: #FFF8E1;
+  border-left: 5px solid #FFC107;
+  padding: 15px 20px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+  font-size: 1.05rem;
+}
+
+/* =========================================================
+   GLÓBULOS ROJOS (componente reutilizable)
+   ========================================================= */
+.blood-cell {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #E53935, #B71C1C);
+  position: relative;
+  border: 4px solid #8B0000;
+  margin: 0 auto;
+  box-shadow: var(--shadow-soft);
+}
+.blood-cell.small {
+  width: 90px;
+  height: 90px;
+  border-width: 3px;
+}
+.blood-cell::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 50%;
+  height: 50%;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.15);
+}
+
+.marker {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 0.9rem;
+  z-index: 2;
+}
+.blood-cell.small .marker {
+  width: 20px;
+  height: 20px;
+  font-size: 0.75rem;
+}
+
+.marker.A {
+  background: var(--color-A);
+  border: 2px solid var(--color-A-dark);
+  color: #5D4037;
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  border-radius: 0;
+  width: 30px;
+  height: 28px;
+}
+.blood-cell.small .marker.A {
+  width: 22px;
+  height: 20px;
+}
+
+.marker.B {
+  background: var(--color-B);
+  border: 2px solid var(--color-B-dark);
+  color: white;
+  border-radius: 50%;
+}
+
+/* Posiciones de las marcas en el glóbulo */
+.m1 { top: 8%; left: 30%; }
+.m2 { top: 25%; right: 15%; }
+.m3 { bottom: 15%; left: 35%; }
+.m4 { top: 45%; left: 10%; }
+
+.no-marker-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  font-size: 0.9rem;
+  font-style: italic;
+  opacity: 0.8;
+  z-index: 1;
+}
+
+/* =========================================================
+   ALELOS (círculos de letras)
+   ========================================================= */
+.allele {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: bold;
+  border: 4px solid;
+  box-shadow: var(--shadow-soft);
+  flex-shrink: 0;
+}
+.allele.A { background: var(--color-A); border-color: var(--color-A-dark); color: #5D4037; }
+.allele.B { background: var(--color-B); border-color: var(--color-B-dark); color: white; }
+.allele.O { background: var(--color-O); border-color: var(--color-O-dark); color: white; }
+
+.allele.small { width: 50px; height: 50px; font-size: 1.4rem; border-width: 3px; }
+.allele.tiny  { width: 40px; height: 40px; font-size: 1.1rem; border-width: 2px; }
+
+/* =========================================================
+   BOTONES DE OPCIÓN (los 4 grupos)
+   ========================================================= */
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 20px;
+}
+.option-btn {
+  background: white;
+  border: 3px solid var(--primary-light);
+  border-radius: 14px;
+  padding: 22px;
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: var(--primary);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.option-btn:hover:not(:disabled) {
+  background: #DEEBF7;
+  transform: scale(1.03);
+}
+.option-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.option-btn.correct {
+  background: #C8E6C9;
+  border-color: var(--success);
+  color: var(--success);
+  animation: pulse 0.5s ease;
+}
+.option-btn.wrong {
+  background: #FFCDD2;
+  border-color: var(--error);
+  color: var(--error);
+  animation: shake 0.4s ease;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+/* =========================================================
+   FEEDBACK
+   ========================================================= */
+.feedback {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: bold;
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+.feedback.show { display: block; }
+.feedback.success {
+  background: #C8E6C9;
+  color: var(--success);
+  border: 2px solid var(--success);
+}
+.feedback.error {
+  background: #FFE0B2;
+  color: #E65100;
+  border: 2px solid #E65100;
+}
+
+.next-btn {
+  display: block;
+  margin: 20px auto 0;
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 14px 36px;
+  border-radius: 10px;
+  font-size: 1.15rem;
+  font-weight: bold;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s;
+}
+.next-btn:hover { background: var(--primary-light); }
+
+/* =========================================================
+   JUEGO 1: ENCUENTRA EL GRUPO
+   ========================================================= */
+.cell-display {
+  display: flex;
+  justify-content: center;
+  margin: 30px 0;
+  padding: 20px;
+}
+
+/* =========================================================
+   JUEGO 2: COMBINA LOS ALELOS
+   ========================================================= */
+.combination-display {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin: 30px 0;
+  padding: 25px;
+  background: var(--bg-page);
+  border-radius: var(--radius);
+  flex-wrap: wrap;
+}
+.combo-label {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-soft);
+  margin-top: 8px;
+}
+.combo-symbol {
+  font-size: 2.2rem;
+  font-weight: bold;
+  color: var(--primary);
+}
+.combo-allele-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* =========================================================
+   JUEGO 3: CUADRO DE PUNNETT
+   ========================================================= */
+.punnett-setup {
+  background: var(--bg-page);
+  padding: 20px;
+  border-radius: var(--radius);
+  margin-bottom: 25px;
+  text-align: center;
+}
+.punnett-setup p {
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+}
+
+.punnett-grid {
+  display: grid;
+  grid-template-columns: 80px 1fr 1fr;
+  gap: 10px;
+  margin: 25px 0;
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.punnett-cell {
+  background: white;
+  border: 3px solid var(--primary-light);
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  font-weight: bold;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 90px;
+}
+.punnett-cell.header {
+  background: var(--primary);
+  color: white;
+  font-size: 1.1rem;
+  border-color: var(--primary);
+}
+.punnett-cell.label {
+  background: var(--color-mama);
+  color: white;
+  border-color: var(--color-mama);
+}
+.punnett-cell.label.papa {
+  background: var(--color-papa);
+  border-color: var(--color-papa);
+}
+.punnett-cell.empty {
+  background: white;
+  border: 3px dashed #CCC;
+  cursor: pointer;
+  color: #999;
+  font-style: italic;
+  font-size: 0.9rem;
+}
+.punnett-cell.empty.selected {
+  border-color: var(--primary-light);
+  background: #DEEBF7;
+}
+.punnett-cell.filled {
+  background: var(--success);
+  color: white;
+  border-color: var(--success);
+}
+.punnett-cell.wrong-fill {
+  background: #FFCDD2;
+  color: var(--error);
+  border-color: var(--error);
+  animation: shake 0.4s ease;
+}
+
+.allele-bank {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin: 20px 0;
+  padding: 15px;
+  background: var(--bg-page);
+  border-radius: 10px;
+  flex-wrap: wrap;
+}
+.allele-bank-label {
+  text-align: center;
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: var(--primary);
+}
+
+.bank-allele {
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.bank-allele:hover {
+  transform: scale(1.1);
+}
+.bank-allele.selected {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 4px var(--primary);
+}
+
+/* =========================================================
+   PROGRESO (puntaje y nivel)
+   ========================================================= */
+.progress-info {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.progress-item {
+  text-align: center;
+}
+.progress-item .label {
+  font-size: 0.85rem;
+  color: var(--text-soft);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.progress-item .value {
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: var(--primary);
+}
+
+/* =========================================================
+   PANTALLA DE FELICITACIÓN
+   ========================================================= */
+.celebration {
+  text-align: center;
+  padding: 40px 20px;
+}
+.celebration .emoji {
+  font-size: 4rem;
+  margin-bottom: 15px;
+  animation: bounce 0.6s ease;
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+.celebration h3 {
+  font-size: 1.8rem;
+  color: var(--primary);
+  margin-bottom: 15px;
+}
+.celebration p {
+  font-size: 1.2rem;
+  color: var(--text-soft);
+  margin-bottom: 25px;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 600px) {
+  .main-header h1 { font-size: 1.6rem; }
+  .game-card { flex-direction: column; text-align: center; padding: 20px; }
+  .options-grid { grid-template-columns: 1fr; }
+  .punnett-grid { grid-template-columns: 60px 1fr 1fr; }
+  .punnett-cell { padding: 12px; min-height: 70px; font-size: 0.9rem; }
+  .allele { width: 55px; height: 55px; font-size: 1.6rem; }
+  .blood-cell { width: 110px; height: 110px; }
+  .combination-display { gap: 12px; }
+  .combo-symbol { font-size: 1.7rem; }
+}
+
+/* Footer simple */
+footer {
+  text-align: center;
+  margin-top: 40px;
+  padding: 20px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- ===================== MENÚ PRINCIPAL ===================== -->
+<div id="menu-screen">
+  <header class="main-header">
+    <h1>🩸 Juegos de grupos sanguíneos</h1>
+    <p>Aprende jugando. Elige un juego para empezar.</p>
+  </header>
+
+  <div class="menu">
+    <div class="game-card" tabindex="0" onclick="showGame(1)" onkeypress="if(event.key==='Enter')showGame(1)">
+      <div class="game-icon icon-1">🔍</div>
+      <div class="game-info">
+        <h2>Juego 1: ¡Encuentra el grupo!</h2>
+        <p>Mira el glóbulo rojo y descubre a qué grupo pertenece.</p>
+        <span class="level">Nivel: Fácil</span>
+      </div>
+    </div>
+
+    <div class="game-card" tabindex="0" onclick="showGame(2)" onkeypress="if(event.key==='Enter')showGame(2)">
+      <div class="game-icon icon-2">🧬</div>
+      <div class="game-info">
+        <h2>Juego 2: Combina los alelos</h2>
+        <p>Junta el alelo de mamá con el de papá. ¿Qué grupo sale?</p>
+        <span class="level">Nivel: Intermedio</span>
+      </div>
+    </div>
+
+    <div class="game-card" tabindex="0" onclick="showGame(3)" onkeypress="if(event.key==='Enter')showGame(3)">
+      <div class="game-icon icon-3">🧩</div>
+      <div class="game-info">
+        <h2>Juego 3: Cuadro de Punnett</h2>
+        <p>Completa el cuadro y descubre los grupos posibles de los hijos.</p>
+        <span class="level">Nivel: Avanzado</span>
+      </div>
+    </div>
+  </div>
+
+  <footer>Material educativo adaptado · Grado 9° · Docente: Samara Irina</footer>
+</div>
+
+<!-- ===================== JUEGO 1: ENCUENTRA EL GRUPO ===================== -->
+<div id="game1-screen" class="game-screen">
+  <div class="game-header">
+    <button class="btn-back" onclick="showMenu()">← Volver al menú</button>
+    <div class="score-box">⭐ <span id="score1">0</span> / <span id="total1">5</span></div>
+  </div>
+
+  <h2>🔍 ¡Encuentra el grupo!</h2>
+  <div class="instructions">
+    Mira el glóbulo rojo. Fíjate en sus marcas. ¿A qué grupo pertenece?
+  </div>
+
+  <div id="game1-content">
+    <div class="cell-display" id="game1-cell"></div>
+    <div class="options-grid" id="game1-options"></div>
+    <div class="feedback" id="game1-feedback"></div>
+  </div>
+
+  <div id="game1-end" style="display:none;"></div>
+</div>
+
+<!-- ===================== JUEGO 2: COMBINA LOS ALELOS ===================== -->
+<div id="game2-screen" class="game-screen">
+  <div class="game-header">
+    <button class="btn-back" onclick="showMenu()">← Volver al menú</button>
+    <div class="score-box">⭐ <span id="score2">0</span> / <span id="total2">6</span></div>
+  </div>
+
+  <h2>🧬 Combina los alelos</h2>
+  <div class="instructions">
+    Mamá te pasa un alelo. Papá te pasa otro alelo. ¿Qué grupo de sangre sale?
+  </div>
+
+  <div id="game2-content">
+    <div class="combination-display" id="game2-combo"></div>
+    <div class="options-grid" id="game2-options"></div>
+    <div class="feedback" id="game2-feedback"></div>
+  </div>
+
+  <div id="game2-end" style="display:none;"></div>
+</div>
+
+<!-- ===================== JUEGO 3: CUADRO DE PUNNETT ===================== -->
+<div id="game3-screen" class="game-screen">
+  <div class="game-header">
+    <button class="btn-back" onclick="showMenu()">← Volver al menú</button>
+    <div class="score-box">🧩 Casillas: <span id="score3">0</span> / 4</div>
+  </div>
+
+  <h2>🧩 Cuadro de Punnett</h2>
+  <div class="instructions" id="game3-instructions">
+    Toca un alelo de abajo y luego toca una casilla vacía. Combina los alelos para llenar las 4 casillas.
+  </div>
+
+  <div id="game3-content">
+    <div class="punnett-setup" id="game3-setup"></div>
+
+    <div class="punnett-grid" id="game3-grid"></div>
+
+    <div class="allele-bank-label">Toca un alelo para escogerlo:</div>
+    <div class="allele-bank" id="game3-bank"></div>
+
+    <div class="feedback" id="game3-feedback"></div>
+  </div>
+
+  <div id="game3-end" style="display:none;"></div>
+</div>
+
+</div>
+
+<script>
+/* =========================================================
+   ESTADO GLOBAL
+   ========================================================= */
+let currentGame = 0;
+
+/* =========================================================
+   NAVEGACIÓN
+   ========================================================= */
+function showMenu() {
+  document.getElementById('menu-screen').style.display = 'block';
+  document.querySelectorAll('.game-screen').forEach(s => s.classList.remove('active'));
+  currentGame = 0;
+}
+
+function showGame(n) {
+  document.getElementById('menu-screen').style.display = 'none';
+  document.querySelectorAll('.game-screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('game' + n + '-screen').classList.add('active');
+  currentGame = n;
+  if (n === 1) startGame1();
+  if (n === 2) startGame2();
+  if (n === 3) startGame3();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =========================================================
+   UTILIDADES
+   ========================================================= */
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Construye el HTML de un glóbulo rojo según el grupo
+function bloodCellHTML(group, size = '') {
+  const cls = size ? 'blood-cell ' + size : 'blood-cell';
+  let markers = '';
+  if (group === 'A') {
+    markers = `
+      <div class="marker A m1">A</div>
+      <div class="marker A m2">A</div>
+      <div class="marker A m3">A</div>`;
+  } else if (group === 'B') {
+    markers = `
+      <div class="marker B m1">B</div>
+      <div class="marker B m2">B</div>
+      <div class="marker B m3">B</div>`;
+  } else if (group === 'AB') {
+    markers = `
+      <div class="marker A m1">A</div>
+      <div class="marker B m2">B</div>
+      <div class="marker A m3">A</div>
+      <div class="marker B m4">B</div>`;
+  } else if (group === 'O') {
+    markers = `<div class="no-marker-text">(liso)</div>`;
+  }
+  return `<div class="${cls}">${markers}</div>`;
+}
+
+// Calcula el grupo a partir de dos alelos
+function calculateGroup(a1, a2) {
+  const s = [a1, a2].sort().join('');
+  if (s === 'AA' || s === 'AO') return 'A';
+  if (s === 'BB' || s === 'BO') return 'B';
+  if (s === 'AB') return 'AB';
+  if (s === 'OO') return 'O';
+}
+
+/* =========================================================
+   JUEGO 1: ENCUENTRA EL GRUPO
+   ========================================================= */
+let game1State = { round: 0, score: 0, questions: [] };
+
+function startGame1() {
+  game1State = {
+    round: 0,
+    score: 0,
+    questions: shuffle(['A', 'B', 'AB', 'O', 'A', 'B']).slice(0, 5)
+  };
+  document.getElementById('total1').textContent = 5;
+  document.getElementById('game1-content').style.display = 'block';
+  document.getElementById('game1-end').style.display = 'none';
+  showGame1Question();
+}
+
+function showGame1Question() {
+  document.getElementById('score1').textContent = game1State.score;
+  document.getElementById('game1-feedback').classList.remove('show');
+
+  if (game1State.round >= game1State.questions.length) {
+    endGame1();
+    return;
+  }
+
+  const correct = game1State.questions[game1State.round];
+  document.getElementById('game1-cell').innerHTML = bloodCellHTML(correct);
+
+  const optionsDiv = document.getElementById('game1-options');
+  optionsDiv.innerHTML = '';
+  shuffle(['A', 'B', 'AB', 'O']).forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = 'Grupo ' + opt;
+    btn.onclick = () => answerGame1(opt, correct, btn);
+    optionsDiv.appendChild(btn);
+  });
+}
+
+function answerGame1(chosen, correct, btnEl) {
+  const buttons = document.querySelectorAll('#game1-options .option-btn');
+  buttons.forEach(b => b.disabled = true);
+  const fb = document.getElementById('game1-feedback');
+  fb.classList.remove('success', 'error');
+
+  if (chosen === correct) {
+    btnEl.classList.add('correct');
+    game1State.score++;
+    fb.classList.add('success', 'show');
+    fb.textContent = '✅ ¡Muy bien! Es el Grupo ' + correct;
+  } else {
+    btnEl.classList.add('wrong');
+    buttons.forEach(b => {
+      if (b.textContent === 'Grupo ' + correct) b.classList.add('correct');
+    });
+    fb.classList.add('error', 'show');
+    fb.textContent = '🤔 La respuesta correcta era: Grupo ' + correct;
+  }
+
+  document.getElementById('score1').textContent = game1State.score;
+
+  setTimeout(() => {
+    game1State.round++;
+    showGame1Question();
+  }, 2200);
+}
+
+function endGame1() {
+  document.getElementById('game1-content').style.display = 'none';
+  const end = document.getElementById('game1-end');
+  end.style.display = 'block';
+  const score = game1State.score;
+  const total = game1State.questions.length;
+  let emoji = '🎉', msg = '¡Excelente trabajo!';
+  if (score === total) { emoji = '🏆'; msg = '¡Perfecto! Acertaste todas.'; }
+  else if (score >= total - 1) { emoji = '⭐'; msg = '¡Muy bien!'; }
+  else if (score >= total / 2) { emoji = '👍'; msg = '¡Buen intento! Sigue practicando.'; }
+  else { emoji = '💪'; msg = '¡No te rindas! Vuelve a intentarlo.'; }
+
+  end.innerHTML = `
+    <div class="celebration">
+      <div class="emoji">${emoji}</div>
+      <h3>${msg}</h3>
+      <p>Acertaste <strong>${score}</strong> de <strong>${total}</strong>.</p>
+      <button class="next-btn" onclick="startGame1()">Jugar de nuevo</button>
+      <button class="btn-back" onclick="showMenu()" style="margin-top:10px;">Volver al menú</button>
+    </div>`;
+}
+
+/* =========================================================
+   JUEGO 2: COMBINA LOS ALELOS
+   ========================================================= */
+let game2State = { round: 0, score: 0, questions: [] };
+
+const allCombos = [
+  ['A', 'A'], ['A', 'O'], ['B', 'B'], ['B', 'O'],
+  ['A', 'B'], ['O', 'O'], ['O', 'A'], ['O', 'B']
+];
+
+function startGame2() {
+  game2State = {
+    round: 0,
+    score: 0,
+    questions: shuffle(allCombos).slice(0, 6)
+  };
+  document.getElementById('total2').textContent = 6;
+  document.getElementById('game2-content').style.display = 'block';
+  document.getElementById('game2-end').style.display = 'none';
+  showGame2Question();
+}
+
+function showGame2Question() {
+  document.getElementById('score2').textContent = game2State.score;
+  document.getElementById('game2-feedback').classList.remove('show');
+
+  if (game2State.round >= game2State.questions.length) {
+    endGame2();
+    return;
+  }
+
+  const [mamaAllele, papaAllele] = game2State.questions[game2State.round];
+  const correct = calculateGroup(mamaAllele, papaAllele);
+
+  document.getElementById('game2-combo').innerHTML = `
+    <div class="combo-allele-wrap">
+      <div class="allele ${mamaAllele}">${mamaAllele}</div>
+      <div class="combo-label">de mamá</div>
+    </div>
+    <div class="combo-symbol">+</div>
+    <div class="combo-allele-wrap">
+      <div class="allele ${papaAllele}">${papaAllele}</div>
+      <div class="combo-label">de papá</div>
+    </div>
+    <div class="combo-symbol">=</div>
+    <div class="combo-allele-wrap">
+      <div style="width:70px;height:70px;border-radius:50%;border:4px dashed #999;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#999;">?</div>
+      <div class="combo-label">¿qué grupo?</div>
+    </div>
+  `;
+
+  const optionsDiv = document.getElementById('game2-options');
+  optionsDiv.innerHTML = '';
+  shuffle(['A', 'B', 'AB', 'O']).forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = 'Grupo ' + opt;
+    btn.onclick = () => answerGame2(opt, correct, btn);
+    optionsDiv.appendChild(btn);
+  });
+}
+
+function answerGame2(chosen, correct, btnEl) {
+  const buttons = document.querySelectorAll('#game2-options .option-btn');
+  buttons.forEach(b => b.disabled = true);
+  const fb = document.getElementById('game2-feedback');
+  fb.classList.remove('success', 'error');
+
+  if (chosen === correct) {
+    btnEl.classList.add('correct');
+    game2State.score++;
+    fb.classList.add('success', 'show');
+    fb.textContent = '✅ ¡Correcto! Es el Grupo ' + correct;
+  } else {
+    btnEl.classList.add('wrong');
+    buttons.forEach(b => {
+      if (b.textContent === 'Grupo ' + correct) b.classList.add('correct');
+    });
+    fb.classList.add('error', 'show');
+    fb.innerHTML = '🤔 La respuesta correcta era: <strong>Grupo ' + correct + '</strong>';
+  }
+
+  document.getElementById('score2').textContent = game2State.score;
+
+  setTimeout(() => {
+    game2State.round++;
+    showGame2Question();
+  }, 2400);
+}
+
+function endGame2() {
+  document.getElementById('game2-content').style.display = 'none';
+  const end = document.getElementById('game2-end');
+  end.style.display = 'block';
+  const score = game2State.score;
+  const total = game2State.questions.length;
+  let emoji = '🎉', msg = '¡Buen trabajo!';
+  if (score === total) { emoji = '🏆'; msg = '¡Perfecto! Eres un experto en alelos.'; }
+  else if (score >= total - 1) { emoji = '⭐'; msg = '¡Muy bien!'; }
+  else if (score >= total / 2) { emoji = '👍'; msg = '¡Buen intento!'; }
+  else { emoji = '💪'; msg = '¡Sigue practicando, lo lograrás!'; }
+
+  end.innerHTML = `
+    <div class="celebration">
+      <div class="emoji">${emoji}</div>
+      <h3>${msg}</h3>
+      <p>Acertaste <strong>${score}</strong> de <strong>${total}</strong>.</p>
+      <button class="next-btn" onclick="startGame2()">Jugar de nuevo</button>
+      <button class="btn-back" onclick="showMenu()" style="margin-top:10px;">Volver al menú</button>
+    </div>`;
+}
+
+/* =========================================================
+   JUEGO 3: CUADRO DE PUNNETT
+   ========================================================= */
+let game3State = {
+  mama: ['A', 'O'],
+  papa: ['B', 'O'],
+  cells: [null, null, null, null], // 4 casillas en orden lectura
+  selectedAllele: null,
+  selectedCell: null,
+  filledCount: 0,
+  scenarios: [
+    { mama: ['A', 'O'], papa: ['B', 'O'] },
+    { mama: ['A', 'A'], papa: ['B', 'O'] },
+    { mama: ['A', 'O'], papa: ['A', 'O'] },
+    { mama: ['B', 'O'], papa: ['B', 'O'] },
+  ],
+  scenarioIdx: 0
+};
+
+function startGame3() {
+  game3State.scenarioIdx = Math.floor(Math.random() * game3State.scenarios.length);
+  loadGame3Scenario();
+}
+
+function loadGame3Scenario() {
+  const sc = game3State.scenarios[game3State.scenarioIdx];
+  game3State.mama = [...sc.mama];
+  game3State.papa = [...sc.papa];
+  game3State.cells = [null, null, null, null];
+  game3State.selectedAllele = null;
+  game3State.selectedCell = null;
+  game3State.filledCount = 0;
+
+  document.getElementById('score3').textContent = 0;
+  document.getElementById('game3-content').style.display = 'block';
+  document.getElementById('game3-end').style.display = 'none';
+  document.getElementById('game3-feedback').classList.remove('show');
+
+  // Setup
+  document.getElementById('game3-setup').innerHTML = `
+    <p><strong>Mamá tiene los alelos:</strong>
+      <span class="allele small ${game3State.mama[0]}">${game3State.mama[0]}</span>
+      y
+      <span class="allele small ${game3State.mama[1]}">${game3State.mama[1]}</span>
+    </p>
+    <p><strong>Papá tiene los alelos:</strong>
+      <span class="allele small ${game3State.papa[0]}">${game3State.papa[0]}</span>
+      y
+      <span class="allele small ${game3State.papa[1]}">${game3State.papa[1]}</span>
+    </p>
+  `;
+
+  renderGame3Grid();
+  renderGame3Bank();
+}
+
+function renderGame3Grid() {
+  const grid = document.getElementById('game3-grid');
+  const m1 = game3State.mama[0], m2 = game3State.mama[1];
+  const p1 = game3State.papa[0], p2 = game3State.papa[1];
+
+  // Estructura: header vacío | mamá col1 | mamá col2 ; papá fila1 | celda 0 | celda 1 ; papá fila2 | celda 2 | celda 3
+  grid.innerHTML = `
+    <div class="punnett-cell header" style="background:#1F4E79;">↓ papá<br>↘ mamá</div>
+    <div class="punnett-cell label">${m1} (mamá)</div>
+    <div class="punnett-cell label">${m2} (mamá)</div>
+    <div class="punnett-cell label papa">${p1} (papá)</div>
+    ${cellHTML(0, p1, m1)}
+    ${cellHTML(1, p1, m2)}
+    <div class="punnett-cell label papa">${p2} (papá)</div>
+    ${cellHTML(2, p2, m1)}
+    ${cellHTML(3, p2, m2)}
+  `;
+
+  // Click handlers
+  document.querySelectorAll('#game3-grid .punnett-cell.empty').forEach(el => {
+    el.onclick = () => onCellClick(parseInt(el.dataset.idx));
+  });
+}
+
+function cellHTML(idx, allele1, allele2) {
+  const cell = game3State.cells[idx];
+  if (cell && cell.filled) {
+    return `<div class="punnett-cell filled">
+      <div style="font-size:0.85rem;opacity:0.9;">${cell.a1}+${cell.a2}</div>
+      <div style="font-size:1.2rem;margin-top:4px;">Grupo ${cell.group}</div>
+    </div>`;
+  }
+  // Mostrar lo que ya tiene parcialmente
+  let inner;
+  if (cell && (cell.hasPapa || cell.hasMama)) {
+    const papaPart = cell.hasPapa
+      ? `<span class="allele tiny ${cell.papaAllele}">${cell.papaAllele}</span>`
+      : `<span style="color:#999;font-size:0.9rem;">?</span>`;
+    const mamaPart = cell.hasMama
+      ? `<span class="allele tiny ${cell.mamaAllele}">${cell.mamaAllele}</span>`
+      : `<span style="color:#999;font-size:0.9rem;">?</span>`;
+    inner = `<div style="display:flex;align-items:center;gap:6px;justify-content:center;">${papaPart}<span style="color:#999;">+</span>${mamaPart}</div>`;
+  } else {
+    inner = 'Toca aquí';
+  }
+  const selectedCls = game3State.selectedCell === idx ? 'selected' : '';
+  return `<div class="punnett-cell empty ${selectedCls}" data-idx="${idx}" data-a1="${allele1}" data-a2="${allele2}">${inner}</div>`;
+}
+
+function renderGame3Bank() {
+  const bank = document.getElementById('game3-bank');
+  // Ofrecer los alelos disponibles únicos para escoger (de mamá y papá)
+  const all = [...new Set([...game3State.mama, ...game3State.papa])];
+  bank.innerHTML = '';
+  all.forEach(a => {
+    const div = document.createElement('div');
+    div.className = 'allele small bank-allele ' + a;
+    if (game3State.selectedAllele === a) div.classList.add('selected');
+    div.textContent = a;
+    div.onclick = () => onAlleleSelect(a);
+    bank.appendChild(div);
+  });
+}
+
+function onAlleleSelect(allele) {
+  game3State.selectedAllele = allele;
+  renderGame3Bank();
+  // Si ya hay una celda seleccionada esperando alelo, completar
+  tryCompleteCell();
+}
+
+function onCellClick(idx) {
+  if (game3State.cells[idx] && game3State.cells[idx].filled) return;
+  game3State.selectedCell = idx;
+  renderGame3Grid();
+  tryCompleteCell();
+}
+
+function tryCompleteCell() {
+  const idx = game3State.selectedCell;
+  const allele = game3State.selectedAllele;
+  if (idx === null || idx === undefined || !allele) return;
+
+  const cellEl = document.querySelector(`#game3-grid .punnett-cell[data-idx="${idx}"]`);
+  if (!cellEl) return;
+  const expPapa = cellEl.dataset.a1; // alelo esperado de papá
+  const expMama = cellEl.dataset.a2; // alelo esperado de mamá
+
+  let cell = game3State.cells[idx] || {};
+
+  // Identificar qué necesita aún la celda
+  const needs = [];
+  if (!cell.hasPapa) needs.push({ role: 'papa', allele: expPapa });
+  if (!cell.hasMama) needs.push({ role: 'mama', allele: expMama });
+
+  // Buscar si el alelo elegido coincide con alguno de los necesarios
+  const match = needs.find(n => n.allele === allele);
+
+  if (!match) {
+    // Hint útil: dependiendo de lo que ya tiene
+    let hint;
+    if (needs.length === 2) {
+      hint = `🤔 En esta casilla se juntan ${expPapa} (papá) y ${expMama} (mamá). ¡Inténtalo otra vez!`;
+    } else {
+      const pendiente = needs[0];
+      hint = `🤔 Falta el alelo ${pendiente.allele} de ${pendiente.role === 'papa' ? 'papá' : 'mamá'}.`;
+    }
+    showFeedback('error', hint);
+    game3State.selectedAllele = null;
+    renderGame3Bank();
+    return;
+  }
+
+  // Marcar lo que se llenó
+  if (match.role === 'papa') {
+    cell.hasPapa = true;
+    cell.papaAllele = allele;
+  } else {
+    cell.hasMama = true;
+    cell.mamaAllele = allele;
+  }
+
+  // ¿Está completa la celda?
+  if (cell.hasPapa && cell.hasMama) {
+    cell.a1 = cell.papaAllele;
+    cell.a2 = cell.mamaAllele;
+    cell.group = calculateGroup(cell.a1, cell.a2);
+    cell.filled = true;
+    game3State.cells[idx] = cell;
+    game3State.filledCount++;
+    game3State.selectedAllele = null;
+    game3State.selectedCell = null;
+    document.getElementById('score3').textContent = game3State.filledCount;
+    showFeedback('success', `🎉 ¡Excelente! ${cell.a1} + ${cell.a2} = Grupo ${cell.group}`);
+    renderGame3Grid();
+    renderGame3Bank();
+
+    if (game3State.filledCount === 4) {
+      setTimeout(endGame3, 1800);
+    }
+  } else {
+    // Aún falta el otro alelo
+    cell.partial = match.role === 'papa' ? cell.papaAllele : cell.mamaAllele;
+    game3State.cells[idx] = cell;
+    game3State.selectedAllele = null;
+    const otroRol = cell.hasPapa ? 'mamá' : 'papá';
+    const otroAlelo = cell.hasPapa ? expMama : expPapa;
+    showFeedback('success', `👍 Bien. Ahora falta el alelo ${otroAlelo} de ${otroRol}.`);
+    renderGame3Grid();
+    renderGame3Bank();
+  }
+}
+
+function showFeedback(type, msg) {
+  const fb = document.getElementById('game3-feedback');
+  fb.classList.remove('success', 'error');
+  fb.classList.add(type, 'show');
+  fb.textContent = msg;
+  clearTimeout(showFeedback.timer);
+  showFeedback.timer = setTimeout(() => fb.classList.remove('show'), 3000);
+}
+
+function endGame3() {
+  document.getElementById('game3-content').style.display = 'none';
+  const end = document.getElementById('game3-end');
+  end.style.display = 'block';
+
+  const groups = [...new Set(game3State.cells.map(c => c.group))];
+  const groupsList = groups.map(g => `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+      ${bloodCellHTML(g, 'small')}
+      <div style="background:#1F4E79;color:white;padding:6px 16px;border-radius:20px;font-weight:bold;">Grupo ${g}</div>
+    </div>
+  `).join('');
+
+  end.innerHTML = `
+    <div class="celebration">
+      <div class="emoji">🏆</div>
+      <h3>¡Completaste el cuadro!</h3>
+      <p>Los grupos posibles para los hijos son:</p>
+      <div style="margin: 25px 0; display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">${groupsList}</div>
+      <p style="font-size:1rem;color:var(--text-soft);">Cada hijo tiene la misma probabilidad de ser cualquiera de estos grupos.</p>
+      <button class="next-btn" onclick="startGame3()">Probar otro cuadro</button>
+      <button class="btn-back" onclick="showMenu()" style="margin-top:10px;">Volver al menú</button>
+    </div>`;
+}
+
+</script>
+</body>
+</html>
